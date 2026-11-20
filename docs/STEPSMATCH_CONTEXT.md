@@ -1,6 +1,20 @@
 # StepsMatch.com - Projektkontext
 
-Aktueller Prüfstand: **2026-11-20, STEPSMATCH-DEPLOY-002: alternatives Source-Recovery-Gate GO**. Konkretes Release-/Recovery-Runbook: `docs/STEPSMATCH_DEPLOY_002.md`. Native Rollbackblockade aus DEPLOY-001 bleibt bestehen, wird aber durch einen belegten sourcebasierten Rückweg ersetzt. Produktion wurde nicht verändert; RESTORE-001 bleibt lokaler Kandidat. Frühere Abschnitte bleiben historische Belege.
+Aktueller Produktionsstand: **2026-11-20, STEPSMATCH-DEPLOY-003: LIVE – ABNAHME OFFEN**. Frontend und Backend ACTIVE auf `2fd96caa4418d70d0d2d1d03fd97887d86a3f36b`, private APK1.0.2/Build3 geschützt verfügbar. Tatsächliche Nachweise und persönliche Abnahme: `docs/STEPSMATCH_DEPLOY_003.md`; Source-Recovery-Runbook: `docs/STEPSMATCH_DEPLOY_002.md`. Frühere Abschnitte sind historische Belege.
+
+## Aktueller Überblick – DEPLOY-003
+
+- Release ausdrücklich freigegeben. Vollständige lineare Abstammung geprüft; seit freigegebenem Produktstand a94d6d9 ausschließlich zwei reine Dokumentationscommits. Exakt Gesamtstand2fd96caa4418d70d0d2d1d03fd97887d86a3f36b gepusht und sequenziell deployt, keine Produktcodeänderung.
+- Recovery-Branch `recovery/stepsmatch-913fec7` auf GitHub angelegt und separat per ls-remote auf exakt913fec775cb59998a4a9cde5d21630a10e06feb9 bestätigt. Vollständige Ausgangs-Appkonfiguration lokal DPAPI-verschlüsselt gesichert, Entschlüsselungsvergleich erfolgreich; Backup `temp_deploy_003_backup/baseline.dpapi` ausschließlich lokal/Git-excluded. Beide Recovery-Proposals akzeptiert.
+- **Auto-Deploy bei beiden Apps deaktiviert und bleibt aus.** Steuerungsdeployments zuerst vollständig ACTIVE auf alter Source bestätigt; erst danach main aktualisiert. Vollständiger Specvergleich: außer Auto-Deploy unverändert, einschließlich Secrets/ENV/Ressourcen/Domains/Routing.
+- Backend `82b88eb7-0c03-4e3e-a5aa-1701dc2f1c81` ACTIVE; Backend-Gate bestanden, danach Frontend `140d0a05-6987-4667-b94e-2817d613c292` ACTIVE. Beide exakt2fd96ca, keine laufenden Deployments. Abschließender reiner Dokumentationspush löst wegen AutoDeployfalse keinen weiteren Release aus; GitHub-Doku-HEAD und produktiven SHA unterscheiden.
+- APK **1.0.2/3, com.ecily.stepsmatch**, bestehende interne Android-Debug-Signatur erneut verifiziert. **88.189.233 Bytes**, SHA-256 **666f021fedb722857a90d54eafe6753bfde90fb8dc251a8d406479a48669db2d**. Datei/Manifest in Backend-Source; Startwrapper prüft Hash und setzt APK_FILE_PATH/APK_SHA256 ohne Overrides. Produktiver autorisierter GET mit bestehendem akzeptiertem Tester200, gesamte Datei hashgleich; kein validate/accept mit gültigem Key.
+- MongoDB OK, stepsmatch/atlas-d44v4c-shard-0. Testerbestand1 vollständig unverändert vor/nach Release und GETs. Kein direkter DB-/Indexwrite, keine Testeranlage, Zustimmung, Anfrage, Mail oder Pushsimulation. Normaler bestehender Pollerbetrieb bleibt aktiv.
+- Live-Smokes: Website und /tester,/nda,/download200; neue Live-Bundles mit App-testen→/tester, Anfrageformular und Backend-NDA-/Downloadanbindung200. Health/Ready/Ping200, Offers31/ActiveNow0, Kategorien12/Subkategorien48/Provider59, CORS beide Webdomains204. Session/APK ohne Key401, leere validate/accept-Requests400 vor DB-Zugriff. Alter öffentlicher APK-Pfad auf www/Rootdomain liefert nur HTML200/557Bytes, keine APK. Historischer Backend-Host weiter erreichbar.
+- **Kein Recovery erforderlich/ausgeführt.** Ref-Anlage, App-Update und Cloud-Build/Runtime alt/neu nun verifiziert; echte Umschaltung auf Recovery-Branch weiterhin ungeprüft. Historischer Rückweg bringt bekannte alte NDA-/Public-APK-Probleme zurück.
+- Persönliche Abnahme aller zehn Schritte OFFEN: Browser/Buttons, eigene Anfrage mit andreas.franz@ecily.com, Mail-Eingang, neuer individueller Key, neue Validierung/Zustimmung, Download als neuer Tester, Installation und App-/Standort-/Push-/Geofencefunktion. HTTP-/Bundle- und bestehender lesender Dateiabruf sind keine solche persönliche Abnahme. Browser-Host nicht verfügbar, native Chrome-Prüfung wegen Benutzereingaben beendet. Bekannte Pre-Alpha-Risiken unverändert.
+
+## Vorheriges Recovery-Gate (historisch)
 
 ## Aktueller Überblick – DEPLOY-002
 

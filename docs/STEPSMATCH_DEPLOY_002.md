@@ -1,5 +1,19 @@
 # STEPSMATCH-DEPLOY-002 – sourcebasierte Wiederherstellung
 
+## Fortschreibung durch DEPLOY-003 (2026-11-20)
+
+Der folgende ursprüngliche DEPLOY-002-Bericht bleibt als historischer Read-only-Nachweis erhalten. Inzwischen wurde der ausdrücklich freigegebene Auftrag DEPLOY-003 ausgeführt; Details: `docs/STEPSMATCH_DEPLOY_003.md`.
+
+- Recovery-Branch `recovery/stepsmatch-913fec7` tatsächlich angelegt, gepusht und remote exakt auf `913fec775cb59998a4a9cde5d21630a10e06feb9` bestätigt. Nicht mehr nur Dry-run. Beide Recovery-Spec-Proposals mit vorhandenem Branch akzeptiert.
+- Vollständige Ausgangskonfigurationen lokal DPAPI-verschlüsselt gesichert, Entschlüsselungs-/Inhaltsvergleich erfolgreich; nur lokaler ausgeschlossener Pfad `temp_deploy_003_backup/baseline.dpapi`. Original-Deployment-Specs weiterhin abrufbar.
+- Auto-Deploy beider Apps tatsächlich ausgeschaltet. Die dadurch ausgelösten Steuerungsdeployments liefen sequenziell erfolgreich ACTIVE auf exakt alter Source913fec7. Damit sind Git-Schreibrechte, App-Update-Rechte sowie Cloud-Build/Runtime der Baseline inzwischen praktisch belegt.
+- Danach freigegebener Release einschließlich ausschließlich dokumentarischer Nachfolger auf **2fd96caa4418d70d0d2d1d03fd97887d86a3f36b** veröffentlicht. Das ist der ausdrücklich durch DEPLOY-003 erweiterte NEW-SHA; im historischen Runbook unten bezeichnet NEW noch die frühere Freigabe a94d6d9. Für diesen Release ist NEW=2fd96ca maßgeblich.
+- Backend `82b88eb7-0c03-4e3e-a5aa-1701dc2f1c81` und danach Frontend `140d0a05-6987-4667-b94e-2817d613c292` ACTIVE auf2fd96ca, AutoDeployfalse. Sämtliche übrigen Specs unverändert. Geschützte aktuelle APK produktiv per GET mit bestehendem akzeptiertem Tester vollständig hashgleich geprüft; Tester unverändert. Persönliche neue NDA-/Mail-/Geräteabnahme offen.
+- Kein Ausfall und kein tatsächlicher Recovery-/Rollbacklauf. **Die Umschaltung auf den Recovery-Branch bleibt ungeprüft**; die erfolgreiche Wiederherstellung im Ausfall wird nicht behauptet. Native Rollbackblockade bleibt historischer Befund. Source-Rückweg unverändert: Original-Spec + fester Recovery-Branch + AutoDeployfalse + --update-sources, kein DB-Reset.
+- Auto-Deploy bleibt während der Abnahme deaktiviert. Spätere reine Dokumentationscommits auf main ändern nicht den oben genannten produktiven Source-SHA. Bei zukünftigen Aktionen Source/Ref/Auto-Deploy erneut prüfen; kein ungeprüftes Reaktivieren.
+
+## Ursprünglicher Prüfbericht DEPLOY-002
+
 Stand 2026-11-20, Europe/Berlin. Projekt ecily/stepsmatch. Ausgangs-HEAD `27c13dd`, Arbeitsbaum sauber. Kontext, AUDIT-002, RESTORE-001 und DEPLOY-001 gelesen/abgeglichen. Nur Dokumentation wird committet; kein tatsächlicher Push, kein Deployment und keine produktive Konfigurations-/Datenänderung.
 
 ## Ergebnis und Release-Gate
