@@ -1,6 +1,17 @@
 # StepsMatch.com - Projektkontext
 
-Aktueller Prüfstand: **2026-11-20, STEPSMATCH-DEPLOY-001: NO-GO vor Veröffentlichung**. Tatsächlicher Produktionsstand und Rollbackblockade: `docs/STEPSMATCH_DEPLOY_001.md`. RESTORE-001 bleibt der lokale Kandidat, ist aber nicht produktiv freigegeben/bereitgestellt worden. Frühere Abschnitte bleiben historische Belege.
+Aktueller Prüfstand: **2026-11-20, STEPSMATCH-DEPLOY-002: alternatives Source-Recovery-Gate GO**. Konkretes Release-/Recovery-Runbook: `docs/STEPSMATCH_DEPLOY_002.md`. Native Rollbackblockade aus DEPLOY-001 bleibt bestehen, wird aber durch einen belegten sourcebasierten Rückweg ersetzt. Produktion wurde nicht verändert; RESTORE-001 bleibt lokaler Kandidat. Frühere Abschnitte bleiben historische Belege.
+
+## Aktueller Überblick – DEPLOY-002
+
+- **Frontend-/Backend-Recovery PLAUSIBEL, nicht produktiv ausgeführt.** Alte Source913fec775cb59998a4a9cde5d21630a10e06feb9 lokal/GitHub verfügbar. Separater sauberer Worktree, frische npm-ci-Installationen: Frontend Lint/Build erfolgreich, Backend25/25Tests/Syntax und native bcrypt-Prüfung erfolgreich. Historische APK aus Git/Build hashgleich3555278cbc3eae63a9bbc0af9dd4bdd8e7da807449a0ffea6cf41ba25104ec0c.
+- Beide aktiven Original-Deployment-Specs weiterhin abrufbar und JSON-genau gleich aktueller App-Konfiguration. Ressourcen/Domains/Ingress/Build/Run/ENV-Scopes und Secret-Anwesenheit dokumentiert; keine Werte veröffentlicht.
+- Unterstützter Rückweg: bestehende Apps mit Original-Spec, github.branch=recovery/stepsmatch-913fec7, deploy_on_push=false und doctl apps update --update-sources neu aus Git bauen. Beide entsprechenden Recovery-Proposals wurden von DO akzeptiert, ohne Update/Deployment. Kein unbestätigter SHA-Commit-Picker nötig.
+- Pflichtschritt im nächsten freigegebenen Deploymentauftrag: festen Recovery-Ref auf913fec7 anlegen und remote exakt verifizieren, bevor neuer Produktcode veröffentlicht wird. Hier nur git push --dry-run, kein echter Push; Ref weiterhin nicht vorhanden. Scheitert die Anlage/Spec-Annahme, NO-GO vor Release. Danach Auto-Deploy beider Apps vor main-Update aus, Backend zuerst, Frontend erst nach Gate. Kein weiterer allgemeiner Audit nötig.
+- **Gate GO für kontrollierte Pre-Alpha mit diesem Runbook**, nicht Behauptung eines getesteten Rollbacks. Echter Git-Schreib-/app:update-/Cloud-Linux-/Recoverylauf UNGEPRÜFT. Bekannte externe Credential-/Build-/Registryabhängigkeiten bleiben. Recovery913fec7 bringt auch historische NDA-/Public-APK-/Spaces-Fehler zurück und ist nur Verfügbarkeitsfallback.
+- Produktion unverändert: Backend11366412-a4f2-4969-8d7b-1c762f98ad6d und Frontend7404bb57-d0be-4a84-be36-558bf253a9fa ACTIVE auf913fec7, Auto-Deploy beide true, keine laufenden Deployments. Keine produktiven Daten-/Config-/Appänderungen. Nur Dokumentation lokal committet. Getrennter Build-Worktree lokal erhalten und nur in .git/info/exclude ausgeblendet.
+
+## Vorheriger Deploymentversuch (historisch)
 
 ## Aktueller Überblick – DEPLOY-001
 
