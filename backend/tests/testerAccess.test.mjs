@@ -54,10 +54,11 @@ test('isolated NDA lifecycle, authorization and real APK delivery', async t => {
     config = { file: resolve('missing-apk.apk'), sha256: '0'.repeat(64) };
     assert.equal((await request('/testers/apk', null, doc.key)).status, 503);
   });
-  const file = resolve('mobile/android/app/build/outputs/apk/release/app-release.apk');
+  const file = resolve(process.env.STEPSMATCH_TEST_APK_PATH || 'backend/private/StepsMatchV2.apk');
   let bytes; try { bytes = await readFile(file); } catch { /* optional real artifact */ }
   await t.test('authorized download returns exact real APK; corrupt hash is denied', { skip: !bytes }, async () => {
     const sha256 = createHash('sha256').update(bytes).digest('hex');
+    if (!process.env.STEPSMATCH_TEST_APK_PATH) assert.equal(sha256, '3555278cbc3eae63a9bbc0af9dd4bdd8e7da807449a0ffea6cf41ba25104ec0c');
     config = { file, sha256: '0'.repeat(64) };
     assert.equal((await request('/testers/apk', null, doc.key)).status, 503);
     config = { file, sha256 };
@@ -83,4 +84,8 @@ test('frontend entrypoint source contracts and no local acceptance bypass', asyn
   assert.doesNotMatch(await load('pages/NDA.jsx'), /setItem\("stepsmatch_ndaa_accepted/);
   assert.match(await load('pages/Download.jsx'), /testers\/session/);
   assert.match(await load('pages/Download.jsx'), /testers\/apk/);
+});
+
+test('APK is excluded from public frontend distribution', async () => {
+  await assert.rejects(stat('frontend/public/StepsMatchV2.apk'), { code: 'ENOENT' });
 });

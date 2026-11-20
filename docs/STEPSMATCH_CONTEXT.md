@@ -1,6 +1,6 @@
 # StepsMatch.com - Projektkontext
 
-Aktueller Prüfstand: 2026-11-20, STEPSMATCH-AUDIT-001 in `C:\coding\stepsmatch`. Frühere Auditabschnitte sind historische Belege; aktueller System-/NDA-Stand siehe unten und `docs/STEPSMATCH_AUDIT_001.md`.
+Aktueller Prüfstand: 2026-11-20, STEPSMATCH-APK-001 auf Basis des lokalen Reparatur-Commits 32d2c55. Frühere Auditabschnitte sind historische Belege; aktueller APK-/Release-Stand siehe unten und `docs/STEPSMATCH_APK_001.md`.
 
 ## Aktueller Audit-Stand
 
@@ -462,3 +462,12 @@ Fünf autorisierte Datenbanken sichtbar (`listDatabases`, `authorizedDatabases=t
 - Isolierte Tests mit In-Memory-Repository: 33/33 bestanden, keine DB-Verbindung/echte Mail; vollst?ndige byte-/hashgleiche ?bertragung der vorhandenen lokalen echten APK (88.189.237 Bytes). Frontend-Navigation als Quellvertrag gepr?ft, kein tats?chlicher Browser-/Ger?te-E2E. Historische lokale Debug-APK ist Testartefakt, kein automatisch genehmigter Release.
 - Produktion erneut nur lesend: Backend weiterhin ACTIVE auf 913fec7, Spaces-Ziel 403, APK_FILE_PATH/APK_SHA256 fehlen. Keine Storage-Berechtigungen ge?ndert. **NO-GO f?r produktiven Ablauf und vollst?ndige Abnahme**, bis aktuelle APK mit belegter Herkunft/Signatur privat bereitgestellt und Browser-/Ger?teabnahme durchgef?hrt ist.
 - Backend-/Frontend-?nderungen, Tests, Env-Beispiele und Dokumentation werden lokal committet; kein Push/Deployment. Mobile-/Push-/Standort-/Geofence-Code und echte Env-Dateien unver?ndert. Details und Abnahmeschritte: `docs/STEPSMATCH_FIX_001.md`.
+
+
+## STEPSMATCH-APK-001 (2026-11-20)
+
+Vorhandene Live-APK auf DigitalOcean App Platform unter /StepsMatchV2.apk gefunden (HTTP 200), bytegleich mit versionierter Datei. 89.209.753 Bytes, SHA-256 3555278cbc3eae63a9bbc0af9dd4bdd8e7da807449a0ffea6cf41ba25104ec0c, Paket com.ecily.mobile, Version 1.0.1/Code 2, Android-Debug-Signatur; ZIP/Signatur korrekt. Herkunft: Git-Commit fbc25ca vom 2026-03-31; urspruenglicher APK-Source-Commit und aktuelle Release-Freigabe nicht belegt. App-ID weicht von aktueller com.ecily.stepsmatch-Konfiguration ab.
+
+Korrektur bisheriger Befunde: Nur der konfigurierte Spaces-Pfad liefert 403; eine echte APK war parallel oeffentlich in frontend/public vorhanden. Spaces-Objektexistenz/ACL bleibt mangels S3-ListBucket/GetObject-Rechten offen. DO-Managementzugang vorhanden, Spaces-Key-Liste leer; keine S3-Credentials in untersuchten Konfigurationen. Kein abgelaufener signierter Link nachgewiesen.
+
+Lokal vorhandene APK bytegleich nach backend/private/StepsMatchV2.apk verschoben; kein Upload/Overwrite. Nicht mehr im Frontend-Build. Geschuetzter isolierter Download jetzt mit genau dieser Datei und bekanntem Hash getestet: 34/34 Tests bestanden, Frontend-Build erfolgreich. APK_FILE_PATH bleibt absoluter lokaler Dateipfad, keine Spaces-URL; APK_SHA256 erfordert bewusste Artefaktfreigabe. Kein Neubau erforderlich fuer Lokalisierung/Transportnachweis. Produktion unveraendert auf 913fec7; alter oeffentlicher Direktlink bleibt bis separat freigegebenem Deployment erreichbar. NO-GO fuer aktuellen Live-Release bis App-ID-/Geraeteabnahme und privater Backend-Bereitstellung/Entfernung des oeffentlichen APK-Zugriffs. Details: docs/STEPSMATCH_APK_001.md. Keine DB-/ACL-/Infrastrukturaenderung, kein Push/Deploy.

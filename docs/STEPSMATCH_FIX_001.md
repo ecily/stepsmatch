@@ -1,4 +1,6 @@
-# STEPSMATCH-FIX-001 ? lokale Reparatur und Release-Gates
+# STEPSMATCH-FIX-001 – lokale Reparatur und Release-Gates
+
+Nachtrag 2026-11-20, STEPSMATCH-APK-001: Eine vorhandene Live-APK wurde auf DigitalOcean App Platform unter `/StepsMatchV2.apk` gefunden, vollständig heruntergeladen und mit der Git-Datei verglichen. Hash `3555278cbc3eae63a9bbc0af9dd4bdd8e7da807449a0ffea6cf41ba25104ec0c`, 89.209.753 Bytes, Paket `com.ecily.mobile`, Version 1.0.1/Code 2, Debug-Signatur. Der 403 betrifft das separate Spaces-Ziel, dessen Existenz/ACL mangels S3-Rechten weiterhin unbestätigt ist. Die Datei wurde lokal bytegleich nach `backend/private/StepsMatchV2.apk` verschoben und ist nicht mehr im Frontend-Build. Geschützter Download mit genau dieser APK: 34/34 Tests grün. Keine automatische Freigabe als aktueller Release; abweichende App-ID, Geräteabnahme, Deployment und Entfernung des bisher öffentlichen Direktzugriffs bleiben offen. Details: `docs/STEPSMATCH_APK_001.md`. Frühere Angaben unten beschreiben den vorangehenden FIX-Prüfstand.
 
 Stand 2026-11-20; ecily/stepsmatch, main, Ausgangs-HEAD 913fec7. Vorherige Auditdokumentation bleibt als historische Evidenz erhalten.
 
