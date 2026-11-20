@@ -30,7 +30,7 @@ module.exports = {
   expo: {
     name: 'Stepsmatch',
     slug: 'mobile',
-    version: '1.0.1',
+    version: '1.0.2',
     orientation: 'portrait',
     icon: './assets/icon.png',
     scheme: 'stepsmatch',
