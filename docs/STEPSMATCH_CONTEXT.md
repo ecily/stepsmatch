@@ -1,6 +1,21 @@
 # StepsMatch.com - Projektkontext
 
-Aktueller Prüfstand: 2026-11-20, STEPSMATCH-APK-001 auf Basis des lokalen Reparatur-Commits 32d2c55. Frühere Auditabschnitte sind historische Belege; aktueller APK-/Release-Stand siehe unten und `docs/STEPSMATCH_APK_001.md`.
+Aktueller Prüfstand: **2026-11-20, STEPSMATCH-AUDIT-002**. Konsolidierte operative Source of Truth: `docs/STEPSMATCH_AUDIT_002.md`. Die folgenden zehn Punkte sind aktuell; alle weiter unten erhaltenen Audit-/Sessionabschnitte sind historische Belege und keine heutige Funktionszusage.
+
+## Aktueller Überblick – AUDIT-002
+
+1. **Gesamtstatus:** technischer Bestand GELB; Release ROT / NO-GO. Infrastruktur/Reads und lokale Tests funktionieren. Keine heutige Browser-/Geräte-/Mail-/Push-E2E-Abnahme.
+2. **Git:** geprüfter Code `main` auf `863eaa6`; Arbeitsbaum vor Audit sauber. `32d2c55` und `863eaa6` nur lokal. Dieser Audit erhält einen zusätzlichen reinen Dokumentationscommit. `git ls-remote` bestätigt GitHub-main `913fec7`; kein Push.
+3. **Produktion:** DO-Frontend und Backend ACTIVE auf `913fec7`, Deployment angelegt 2026-08-16 15:08:54 Europe/Berlin. Produktion entspricht GitHub, nicht lokalem Code. Auto-Deploy bei Push aktiv. API unter `https://api.stepsmatch.com/api`; Web-Catchall ist kein API-/Client-Routennachweis.
+4. **Frontend:** Live-SPA/37 JS-CSS-/5 Medienressourcen erreichbar. Neue Download-/NDA-Reparatur nur lokal; live Session-Route 404 und Demo-Fallback weiter vorhanden. Browserzugang erneut nicht verfügbar: Darstellung, Klicks, Refresh/Zurück und Persistenzmatrix offen. Lint/Build heute grün.
+5. **Backend:** Health/Ping, Kategorien 12, Subkategorien 48, Provider 59, Offers 31 produktiv lesbar; ActiveNow 0. /users/me ohne JWT 401. Neue Befunde: statisch fehlende Auth-/Owner-Prüfungen an wesentlichen Schreibpfaden, Diagnose-Read produktiv ungeschützt 200, E-Mail-Verifikation fällt ohne Resend auf Log-/Response-Code zurück. Keine produktiven Writes ausgeführt. Ready-Route ist kein DB-Ping.
+6. **Mobile:** Expo53/RN0.79.5, aktuelle App-ID com.ecily.stepsmatch; Änderung durch 7e09f72 am 2026-06-20 als Test-/Baseline-Angleichung belegt. Native Namespace bleibt com.ecily.mobile. Version 1.0.1/Code2, Debug-Signing. Lint/TypeScript und inkrementeller Android-Release-Build heute grün; ADB leer, heutige Kernfunktionen auf Gerät ungeprüft. Historischer Push-Proof bleibt historisch.
+7. **NDA/APK:** ein produktiver Tester accepted mit vollständiger v1.0-Zustimmung. Lokal DB-geprüfte private Downloadkette, 34 Tests grün. Vorhandene alte Live-APK com.ecily.mobile, 89.209.753 Bytes, Hash 3555278cbc3eae63a9bbc0af9dd4bdd8e7da807449a0ffea6cf41ba25104ec0c, Debug-Signatur; lokal backend/private. Live weiter öffentlicher APK-200-Direktlink und API-Redirect auf Spaces403. APK_FILE_PATH/APK_SHA256 fehlen produktiv; keine aktuelle Releasefreigabe.
+8. **P0/P1/P2:** P0 Zugriffsschutz/Diagnose/Verifizierung und bestehender Keybefund, kritische Dependency-Triage, produktive NDA-/Downloadintegration, Artefakt-/Abnahmeentscheidung. P1 fehlender Admin-Key-Prozess, 2 OfferVisibility-Orphans, Ref-Migration und aktuelle Core-/Monitoring-/Credentialnachweise. P2 URL-/Versionierungsdrift, CI/Reproduzierbarkeit, Bildlast, Gradle-/Browserdaten und Encodingfehler. Keine dieser Reparaturen in AUDIT-002 ausgeführt.
+9. **Letzte Tests/DB:** Backend 34/34, Frontend Lint/Build, Mobile Lint/TypeScript, Android offline inkrementell 27s/977 Tasks bestanden. Atlas8.0.39/erwartetes Replica Set, 13 StepsMatch-Collections geprüft. 50 Demo-Provider/25 Demo-Offers; categoryId bei 55 Providern/25 Offers null/fehlend; 2 Visibility-Referenzen auf fehlende Offers. Letzter Token-Heartbeat 2026-09-07. npm audit meldet Backend 23 (4 kritisch), Frontend25 (1 kritisch), Mobile50 (3 kritisch) im gesamten Baum; keine Ausnutzung behauptet, keine Updates.
+10. **Nächste Aufträge:** erst Security-/Dependencygate; dann App-ID/Artefaktbasis und Geräteabnahme; isolierte Browser-/NDA-/Mailabnahme; kontrollierter Mobile-Core-Feldtest; erst danach abgestimmter Releaseplan mit privater APK und Entfernung des öffentlichen Direktzugriffs. Details, Testbefehle, Matrix und Risiken: `docs/STEPSMATCH_AUDIT_002.md`.
+
+## Historische Dokumentation (unverändert erhalten)
 
 ## Aktueller Audit-Stand
 
