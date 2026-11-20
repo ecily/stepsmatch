@@ -1,6 +1,21 @@
 # StepsMatch.com - Projektkontext
 
-Aktueller Prüfstand: **2026-11-20, STEPSMATCH-AUDIT-002**. Konsolidierte operative Source of Truth: `docs/STEPSMATCH_AUDIT_002.md`. Die folgenden zehn Punkte sind aktuell; alle weiter unten erhaltenen Audit-/Sessionabschnitte sind historische Belege und keine heutige Funktionszusage.
+Aktueller Prüfstand: **2026-11-20, STEPSMATCH-RESTORE-001**. Operativer Preflight: `docs/STEPSMATCH_RESTORE_001.md`; umfassender Risikobestand bleibt in `docs/STEPSMATCH_AUDIT_002.md`. Aktuell ist der folgende RESTORE-Überblick. Frühere Abschnitte bleiben historische Belege.
+
+## Aktueller Überblick – RESTORE-001
+
+1. **Status:** STEPSMATCH-RESTORE-001: READY FOR DEPLOYMENT als technischer interner Pre-Alpha-Kandidat. Separates Betreiber-GO fehlt; kein Push/Deployment. Keine behauptete Mail-/Browser-/Geräteabnahme.
+2. **Git:** Ausgang 89a6c43; Mobile-Versionscommit ae71ef5, technischer Kandidat ae2035f. Nachfolgender Dokumentations-HEAD ist der im Abschlussbericht zur Freigabe vorgelegte Gesamtstand. Mobile-Funktionen/App-ID/Signierschlüssel unverändert.
+3. **Produktion:** beide DO-Apps unverändert ACTIVE auf 913fec7. Automatisches Deployment beider Apps bei main-Push; Push ist bereits eine freigabepflichtige Deploymentauslösung. Neue Session-Route live noch404.
+4. **Frontend/NDA:** lokale reparierte /tester→/nda→/download-Kette, beide primären App-testen-Links, Requestformular erhalten. Keine Freigabe nach Speicherfehler, kein Demo-Key. Echter Klick-/Refresh-/Zurück-Test nach Bereitstellung durch Betreiber offen.
+5. **Backend:** neue Startprüfung der mitgelieferten privaten APK/Manifest vor DB-Verbindung; absolute APK_FILE_PATH und APK_SHA256 werden ohne Overrides deterministisch aufgelöst. Explizite Overrides nur paarweise. Defekter Spaces-Link nicht mehr verwendet. NDA-Status bei jedem Download geprüft.
+6. **Kleiner Schutz:** anonyme Web-Mutationen auf providers/offers/categories/uploads gesperrt, vorhandener akzeptierter NDA-Tester nötig; lesende Nearby-POSTs/mobile Core-Endpunkte bleiben kompatibel. Diagnose-Reads ohne konfigurierten Header-Lesetoken verweigert. Kein allgemeines Rollen-/Security-/Dependencyprojekt.
+7. **Aktuelle APK:** 1.0.2/Build3, com.ecily.stepsmatch, native release-Variante mit bestehendem Android-Debug-Zertifikat. 88.189.233 Bytes; SHA-256 666f021fedb722857a90d54eafe6753bfde90fb8dc251a8d406479a48669db2d. backend/private/StepsMatchV2.apk und release.json. JS-Bundle neu erstellt, aapt/Signatur/ZIP geprüft. Kein Geräteinstallationsnachweis.
+8. **Tests:** 36/36 Backend-/Integrationstests ohne produktive DB/Mail, neue APK vollständig hashgleich übertragen; Startfehler bei falschem Hash vor DB-Verbindung. Frontend Lint/Build, Mobile Lint/TypeScript grün. JS-Neubundle 1m16s/34Tasks, Android assembleRelease39s/977Tasks erfolgreich. LiveAPI/Offers/CORS und DB read-only bestätigt, Testerbestand1 unverändert.
+9. **Deploy/Rollback:** bestehendes npm start und Source backend verwenden; APK und Manifest Bestandteil jedes Deployments, keine nachträgliche Containerkopie nötig. Keine neuen Pflicht-ENV-Werte bei Nutzung des gebündelten Manifests. Altes öffentliches APK aus neuem Frontend entfernt; nach GO CDN/Altlink prüfen. Vollrollback913fec7 bringt alte Gate-/Public-APK-Fehler zurück, deshalb kein sicherer Standardfallback.
+10. **Abnahme/Risiken:** Operator fordert selbst mit kontrollierter Adresse Key an, prüft echten Empfang und legt neuen individuellen Tester manuell in Compass/Atlas an; kein Admin-Generator implementiert. Danach NDA/Download/Install/App-Core persönlich prüfen. Bekannte Dependency-, Secret-, User-/Device-Auth-, Resend-Preview-, Debug-Signing-/OEM-Risiken bleiben im engeren Pre-Alpha-Scope dokumentiert. Keine vorhandenen Keys verändert, keine produktiven Daten angelegt, keine Mail/Push versendet. Details/Plan im RESTORE-Bericht.
+
+## Vorheriger Auditstand (historisch)
 
 ## Aktueller Überblick – AUDIT-002
 
