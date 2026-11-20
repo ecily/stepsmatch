@@ -47,7 +47,7 @@ export default function NDA() {
     setSubmitting(true);
     try {
       const { data } = await axiosInstance.post('/testers/accept', { key: testerKey, ndaVersion: NDA_VERSION });
-      if (!data.ok || !data.tester?.accepted) throw new Error('Zustimmung nicht best?tigt.');
+      if (!data.ok || !data.tester?.accepted) throw new Error('Zustimmung nicht bestätigt.');
       navigate('/download', { replace: true });
     } catch (err) {
       setErrorMsg(err?.response?.data?.message || "Akzeptieren derzeit nicht möglich. Bitte später erneut versuchen.");

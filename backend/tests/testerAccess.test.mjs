@@ -58,7 +58,11 @@ test('isolated NDA lifecycle, authorization and real APK delivery', async t => {
   let bytes; try { bytes = await readFile(file); } catch { /* optional real artifact */ }
   await t.test('authorized download returns exact real APK; corrupt hash is denied', { skip: !bytes }, async () => {
     const sha256 = createHash('sha256').update(bytes).digest('hex');
-    if (!process.env.STEPSMATCH_TEST_APK_PATH) assert.equal(sha256, '3555278cbc3eae63a9bbc0af9dd4bdd8e7da807449a0ffea6cf41ba25104ec0c');
+    if (!process.env.STEPSMATCH_TEST_APK_PATH) {
+      const release = JSON.parse(await readFile('backend/private/release.json', 'utf8'));
+      assert.equal(sha256, release.sha256);
+      assert.equal(bytes.length, release.bytes);
+    }
     config = { file, sha256: '0'.repeat(64) };
     assert.equal((await request('/testers/apk', null, doc.key)).status, 503);
     config = { file, sha256 };

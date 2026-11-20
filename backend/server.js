@@ -19,6 +19,7 @@ import locationRoutes from './routes/location.js';
 import testerRoutes from './routes/testers.js';
 import Tester from './models/Tester.js';
 import { createTesterAccessRouter } from './routes/testerAccess.js';
+import { prealphaWriteAccess } from './middleware/prealphaAccess.js';
 import diagRoutes from './routes/diag.js';
 import notificationsRoutes from './routes/notifications.js';
 import { startOfferPoller, stopOfferPoller } from './jobs/offerPoller.js';
@@ -133,6 +134,11 @@ app.get('/api/health', (_req, res) => {
 /* ─────────────────────────────────────────────────────────────
    API-Routen
    ───────────────────────────────────────────────────────────── */
+// Internal pre-alpha web mutations require the existing NDA-approved tester.
+app.use('/api', (req, res, next) => {
+  if (!/^\/(providers|offers|categories|uploads)(\/|$)/.test(req.path)) return next();
+  return prealphaWriteAccess(Tester)(req, res, next);
+});
 app.use('/api/users', userAuthRoutes);
 app.use('/api/providers', providerRoutes);
 app.use('/api/offers', offerRoutes);

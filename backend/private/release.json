@@ -1,0 +1,13 @@
+{
+  "versionName": "1.0.2",
+  "versionCode": 3,
+  "packageName": "com.ecily.stepsmatch",
+  "variant": "release",
+  "signing": "existing Android Debug certificate; internal pre-alpha only",
+  "certificateSha256": "fac61745dc0903786fb9ede62a962b399f7348f0bb6f899b8332667591033b9c",
+  "sha256": "666f021fedb722857a90d54eafe6753bfde90fb8dc251a8d406479a48669db2d",
+  "bytes": 88189233,
+  "mobileSourceCommit": "ae71ef5f9ba35571a1c2955383ab76203a94afe3",
+  "builtAt": "2026-11-20T14:17:25.266Z",
+  "artifact": "StepsMatchV2.apk"
+}

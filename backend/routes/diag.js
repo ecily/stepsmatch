@@ -1,15 +1,13 @@
 import express from 'express';
 import ClientDiagLog from '../models/ClientDiagLog.js';
 import PushToken from '../models/PushToken.js';
+import { canReadDiagnostics } from '../utils/diagnosticAccess.js';
 
 const router = express.Router();
 const READ_TOKEN = process.env.DIAG_READ_TOKEN || '';
 
 function canRead(req) {
-  if (!READ_TOKEN) return true;
-  const h = req.headers['x-diag-token'] || req.headers['x-diag-read-token'];
-  const q = req.query?.token;
-  return String(h || q || '') === String(READ_TOKEN);
+  return canReadDiagnostics(req, READ_TOKEN);
 }
 
 router.post('/log', async (req, res) => {
