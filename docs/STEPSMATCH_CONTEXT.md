@@ -1,6 +1,17 @@
 # StepsMatch.com - Projektkontext
 
-Aktueller Prüfstand: **2026-11-20, STEPSMATCH-RESTORE-001**. Operativer Preflight: `docs/STEPSMATCH_RESTORE_001.md`; umfassender Risikobestand bleibt in `docs/STEPSMATCH_AUDIT_002.md`. Aktuell ist der folgende RESTORE-Überblick. Frühere Abschnitte bleiben historische Belege.
+Aktueller Prüfstand: **2026-11-20, STEPSMATCH-DEPLOY-001: NO-GO vor Veröffentlichung**. Tatsächlicher Produktionsstand und Rollbackblockade: `docs/STEPSMATCH_DEPLOY_001.md`. RESTORE-001 bleibt der lokale Kandidat, ist aber nicht produktiv freigegeben/bereitgestellt worden. Frühere Abschnitte bleiben historische Belege.
+
+## Aktueller Überblick – DEPLOY-001
+
+- Betreiber hat ausschließlich a94d6d9a69421b49b09fc4094a0e2001290ac4e7 für das kontrollierte Deployment freigegeben. Commit/sauberer Arbeitsbaum, APK1.0.2/Build3/com.ecily.stepsmatch, Signatur und Hash erneut bestätigt; 36/36 Tests bestanden. Backend-ENV und Paketdateien/Manifest vorhanden, keine APK-Overrides.
+- **NO-GO:** DigitalOcean-Rollbackvalidierung lehnt aktive Ausgangsdeployment-Phase active und zusätzlich vorherige SUPERSEDED-Artefakte mit interner Phase final als ungeeignet ab. Kein belastbarer Rückweg bestätigt. Ursache nicht abschließend geklärt, keine behauptete generelle Rollback-Unmöglichkeit.
+- Ablauf vor Push/Release beendet. Nachprüfung: GitHub-main und beide DO-Apps unverändert auf 913fec775cb59998a4a9cde5d21630a10e06feb9. Backend-Deployment11366412-a4f2-4969-8d7b-1c762f98ad6d und Frontend7404bb57-d0be-4a84-be36-558bf253a9fa ACTIVE, keine laufenden Deployments, beide Auto-Deploy-Einstellungen weiter true. Keine Vorbereitungsänderung musste restauriert werden.
+- Website/API200; neue Session-API weiterhin404. Historischer öffentlicher APK-Link weiterhin200/89.209.753 Bytes; **nicht entfernt**. Neue geschützte APK1.0.2 nur lokal/im freigegebenen Commit, SHA-256666f021fedb722857a90d54eafe6753bfde90fb8dc251a8d406479a48669db2d; keine erfolgreiche Live-Auslieferung behauptet.
+- Kein Push, kein Release-Deployment/Rollback, keine Testeranlage/-änderung, Zustimmung, Mail oder NDA-Anfrage. Nur Rollback-Validierungsabfragen und lesende Produktionschecks.
+- Nächster Schritt: akzeptierten Rollbackpfad oder ausführbaren sourcebasierten Wiederherstellungsplan für beide Apps nachweisen; dann Preflight und sequenzielle Bereitstellung ausschließlich des freigegebenen Commits wiederaufnehmen. Nachfolgende Dokumentation bleibt lokal und ist kein zusätzlich freigegebener Produktrelease.
+
+## Vorheriger Kandidatenstand (historisch)
 
 ## Aktueller Überblick – RESTORE-001
 
