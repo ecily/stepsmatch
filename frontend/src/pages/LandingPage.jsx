@@ -2,7 +2,7 @@ import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPortal } from "react-dom";
 import { Helmet } from "@dr.pogodin/react-helmet";
-import { QRCodeCanvas } from "qrcode.react";
+
 import {
   ArrowRight,
   BellRing,
@@ -20,24 +20,14 @@ import {
 
 import Navbar from "../components/Navbar";
 import SiteFooter from "../components/SiteFooter";
-import TesterKeyRequestForm from "../components/TesterKeyRequestForm";
+
 import { getPreferredSiteText } from "../content/siteContent";
 import heroCity from "../assets/hero-city-daylight.jpg";
 import heroRelevantMatch from "../assets/stepsmatch-hero-relevant-match.png";
 import userFlowComic from "../assets/stepsmatch-user-flow-comic.png";
 import providerFlowComic from "../assets/stepsmatch-provider-flow-comic.png";
 
-const TESTER_ACCESS_KEY = String(import.meta.env.VITE_TESTER_ACCESS_KEY || "PREALPHA-DEMO").trim().toUpperCase();
-const APK_ACCESS_STORAGE_KEY = "stepsmatchTesterAccessAccepted";
 const SUPPORT_MODAL_STORAGE_KEY = "stepsmatchTesterModalDismissedV1";
-
-function hasAcceptedTesterAccess() {
-  try {
-    return localStorage.getItem(APK_ACCESS_STORAGE_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
 
 const userSteps = [
   {
@@ -251,106 +241,9 @@ function SupportRecruitmentModal({ open, onDismissPermanently, onCloseTemporaril
   );
 }
 
-function ApkModal({ open, onClose, apkUrl, text, onDontShowAgain }) {
-  const [key, setKey] = React.useState("");
-  const [ndaAccepted, setNdaAccepted] = React.useState(false);
-  const [accessAccepted, setAccessAccepted] = React.useState(hasAcceptedTesterAccess);
-  const [error, setError] = React.useState("");
+function ApkModal({ open, onClose }) {
   if (!open) return null;
-
-  const handleAccessCheck = (event) => {
-    event.preventDefault();
-    setError("");
-    const normalizedKey = key.trim().toUpperCase();
-    if (!normalizedKey) return setError("Bitte gib deinen Tester-Key ein.");
-    if (!ndaAccepted) return setError("Bitte bestätige die Vertraulichkeit.");
-    if (normalizedKey !== TESTER_ACCESS_KEY) return setError("Tester-Key nicht erkannt.");
-    try {
-      localStorage.setItem(APK_ACCESS_STORAGE_KEY, "1");
-      localStorage.setItem(`${APK_ACCESS_STORAGE_KEY}At`, new Date().toISOString());
-    } catch {
-      // Current-session access remains available if browser storage is blocked.
-    }
-    setAccessAccepted(true);
-  };
-
-  const qrValue = `${apkUrl}${apkUrl.includes("?") ? "&" : "?"}src=qr`;
-
-  if (!accessAccepted) {
-    return (
-      <div className="fixed inset-0 z-[120] flex items-start justify-center overflow-y-auto bg-slate-900/60 p-2 sm:items-center sm:p-4" role="dialog" aria-modal="true">
-        <div className="sm-card my-1 flex max-h-[calc(100vh-1rem)] w-full max-w-xl flex-col overflow-hidden p-4 sm:my-4 sm:max-h-[calc(100vh-2rem)] sm:p-6">
-          <div className="flex shrink-0 items-start justify-between gap-3">
-            <div>
-              <p className="sm-badge">App testen</p>
-              <h3 className="mt-3 text-2xl font-extrabold">StepsMatch Pre-Alpha testen</h3>
-              <p className="mt-2 text-sm text-slate-700 sm:text-base">Die Android-App ist derzeit nur für freigegebene Tester verfügbar. Bitte gib deinen Tester-Key ein und bestätige die Vertraulichkeit, bevor du den Download öffnest.</p>
-            </div>
-            <button type="button" onClick={onClose} className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Schließen</button>
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto pr-1">
-            <form onSubmit={handleAccessCheck} className="mt-5 space-y-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
-              <div>
-                <label htmlFor="apk-tester-key" className="sm-label">Tester-Key</label>
-                <input id="apk-tester-key" value={key} onChange={(event) => setKey(event.target.value)} className="sm-input uppercase tracking-wide" placeholder="z. B. PREALPHA-DEMO" autoComplete="off" />
-              </div>
-              <label htmlFor="apk-nda" className="flex items-start gap-3 text-sm leading-relaxed text-slate-700">
-                <input id="apk-nda" type="checkbox" checked={ndaAccepted} onChange={(event) => setNdaAccepted(event.target.checked)} className="mt-1 h-4 w-4 shrink-0 rounded border-slate-300" />
-                <span>Ich bestätige vertraulichen Umgang mit Pre-Alpha-Inhalten und gebe keine APKs, Screenshots oder Zugangsdaten öffentlich weiter.</span>
-              </label>
-              {error ? <div className="sm-error" role="alert">{error}</div> : null}
-              <button type="submit" className="sm-btn-primary !w-full sm:!w-auto">Zugang prüfen</button>
-            </form>
-            <TesterKeyRequestForm source="app-download-popup" />
-          </div>
-          <div className="mt-4 flex shrink-0 justify-end border-t border-slate-200 pt-4"><button type="button" onClick={onClose} className="sm-btn-secondary">Weiter</button></div>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="fixed inset-0 z-[120] flex items-start justify-center overflow-y-auto bg-slate-900/60 p-2 sm:items-center sm:p-4" role="dialog" aria-modal="true">
-      <div className="sm-card my-1 flex max-h-[calc(100vh-1rem)] w-full max-w-xl flex-col overflow-hidden p-4 sm:my-4 sm:max-h-[calc(100vh-2rem)] sm:p-6">
-        <div className="flex shrink-0 items-start justify-between gap-3">
-          <div>
-            <p className="sm-badge">App testen</p>
-            <h3 className="mt-3 text-2xl font-extrabold">StepsMatch Pre-Alpha testen</h3>
-            <p className="mt-2 text-sm text-slate-700 sm:text-base">
-              Zugang bestätigt. Scanne den QR-Code oder lade die App direkt herunter. Bitte gib die APK und deinen Tester-Key nicht weiter.
-            </p>
-          </div>
-          <button type="button" onClick={onClose} className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-            Schließen
-          </button>
-        </div>
-
-        <div className="min-h-0 flex-1 overflow-y-auto pr-1">
-          <div className="mt-5 grid gap-4 rounded-lg border border-slate-200 bg-slate-50 p-4 sm:grid-cols-[auto_1fr] sm:items-center">
-            <div className="mx-auto rounded-lg border border-slate-200 bg-white p-3 sm:mx-0">
-              <QRCodeCanvas value={qrValue} size={180} includeMargin level="M" />
-            </div>
-            <div>
-              <p className="text-sm text-slate-700">Option A: Kamera öffnen und QR-Code scannen</p>
-              <a href={apkUrl} className="sm-btn-primary mt-3 !w-full gap-2 sm:!w-auto" target="_blank" rel="noreferrer">
-                {text.brand.appDownloadLabel}
-              </a>
-              <p className="mt-3 text-xs text-slate-600">Android: Installation aus dieser Quelle einmal erlauben.</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-4 flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
-          <button type="button" onClick={onDontShowAgain} className="text-sm font-semibold text-slate-600 underline-offset-4 hover:underline">
-            Nicht mehr anzeigen
-          </button>
-          <button type="button" onClick={onClose} className="sm-btn-secondary">
-            Weiter
-          </button>
-        </div>
-      </div>
-    </div>
-  );
+  return <div className="fixed inset-0 z-[120] grid place-items-center bg-slate-900/60 p-4" role="dialog" aria-modal="true"><div className="sm-card p-6"><h2>StepsMatch testen</h2><p>Bitte best?tige deinen Tester-Zugang und die NDA.</p><Link to="/tester" className="sm-btn-primary">Zum Tester-Zugang</Link><button onClick={onClose} className="sm-btn-secondary">Schlie?en</button></div></div>;
 }
 
 export default function LandingPage() {

@@ -7,7 +7,7 @@ const siteTextDe = {
     appModalBody:
       "Scanne den QR-Code oder lade die App direkt herunter. In der internen Alpha prüfen wir, wie zuverlässig lokale Hinweise auf echten Geräten funktionieren.",
     appDownloadLabel: "App herunterladen",
-    appDownloadUrl: "https://www.stepsmatch.com/apk",
+    appDownloadUrl: "/download",
   },
   landing: {
     title: "StepsMatch | Nicht suchen. Finden!",

@@ -17,6 +17,8 @@ import matchRoutes from './routes/match.js';
 import pushRoutes from './routes/push.js';
 import locationRoutes from './routes/location.js';
 import testerRoutes from './routes/testers.js';
+import Tester from './models/Tester.js';
+import { createTesterAccessRouter } from './routes/testerAccess.js';
 import diagRoutes from './routes/diag.js';
 import notificationsRoutes from './routes/notifications.js';
 import { startOfferPoller, stopOfferPoller } from './jobs/offerPoller.js';
@@ -149,44 +151,12 @@ app.get('/api/_healthz', (_req, res) => res.json({ ok: true }));
 app.get('/api/_readyz', (_req, res) => res.json({ ok: true }));
 
 /* ─────────────────────────────────────────────────────────────
-   APK Redirect (Frontend-QR zeigt auf /apk?src=qr)
-   - Liest Ziel-URL aus ENV APK_TARGET_URL
+   Private APK delivery (database-confirmed NDA required)
+   - Uses APK_FILE_PATH and APK_SHA256; no public redirect
    - Unterstützt GET & HEAD (curl -I) und /apk wie auch /api/apk
    ───────────────────────────────────────────────────────────── */
-const DEFAULT_APK_URL =
-  'https://stepsmatch.fra1.digitaloceanspaces.com/Stepsmatch_Alpha_V1_1.apk';
+app.use(['/apk', '/api/apk'], createTesterAccessRouter({ Tester, downloadOnly: true }));
 
-function buildRedirectTarget(baseUrl, req) {
-  // Base aus ENV oder Default
-  const targetBase = (process.env.APK_TARGET_URL || DEFAULT_APK_URL).trim();
-  try {
-    const u = new URL(targetBase);
-    // Query aus Anfrage durchreichen (z. B. src=qr)
-    const incoming = new URL(req.protocol + '://' + req.get('host') + req.originalUrl);
-    for (const [k, v] of incoming.searchParams.entries()) {
-      // bestehende Keys nicht überschreiben
-      if (!u.searchParams.has(k)) u.searchParams.set(k, v);
-    }
-    return u.toString();
-  } catch {
-    return targetBase; // Fallback: ungeprüft
-  }
-}
-
-function apkRedirectHandler(req, res) {
-  const target = buildRedirectTarget(process.env.APK_TARGET_URL, req);
-  if (!target) {
-    return res
-      .status(503)
-      .json({ ok: false, error: 'apk_target_unset', hint: 'Setze ENV APK_TARGET_URL auf die Spaces-URL.' });
-  }
-  // 302 Found – explizit, damit Browser Download-Flow starten
-  return res.redirect(302, target);
-}
-
-// Beide Pfade anbieten (robust gg. Frontend-Varianten)
-app.all('/apk', apkRedirectHandler);
-app.all('/api/apk', apkRedirectHandler);
 
 /* ─────────────────────────────────────────────────────────────
    404 & Error Handler (einheitliche JSON-Fehler)

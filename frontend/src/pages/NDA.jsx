@@ -1,5 +1,5 @@
 ﻿import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { FileText, ShieldCheck } from "lucide-react";
 
 import axiosInstance from "../api/axios";
@@ -10,8 +10,7 @@ const NDA_DATE = "20.08.2025";
 
 export default function NDA() {
   const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const next = params.get("next") || "/home";
+
 
   const containerRef = useRef(null);
 
@@ -30,12 +29,10 @@ export default function NDA() {
   }, []);
 
   useEffect(() => {
-    const accepted = localStorage.getItem("stepsmatch_ndaa_accepted") === "1";
-    if (accepted) navigate(next, { replace: true });
-  }, [navigate, next]);
-
-  useEffect(() => {
-    if (!testerKey) navigate("/", { replace: true });
+    if (!testerKey) { navigate('/tester', { replace: true }); return; }
+    axiosInstance.get('/testers/session').then(({ data }) => {
+      if (data.tester.accepted) navigate('/download', { replace: true });
+    }).catch(() => navigate('/tester', { replace: true }));
   }, [testerKey, navigate]);
 
   const onScroll = () => {
@@ -49,26 +46,9 @@ export default function NDA() {
     setErrorMsg("");
     setSubmitting(true);
     try {
-      localStorage.setItem("stepsmatch_ndaa_accepted", "1");
-      localStorage.setItem("stepsmatch_ndaa_version", NDA_VERSION);
-      localStorage.setItem("stepsmatch_ndaa_date", NDA_DATE);
-
-      try {
-        localStorage.setItem("ndaAcceptedAt", new Date().toISOString());
-      } catch {
-        // ignore
-      }
-
-      try {
-        await axiosInstance.post("/testers/accept", {
-          key: testerKey,
-          ndaVersion: NDA_VERSION,
-        });
-      } catch (err) {
-        console.warn("[NDA] accept log failed", err?.response?.data || err?.message);
-      }
-
-      navigate(next, { replace: true });
+      const { data } = await axiosInstance.post('/testers/accept', { key: testerKey, ndaVersion: NDA_VERSION });
+      if (!data.ok || !data.tester?.accepted) throw new Error('Zustimmung nicht best?tigt.');
+      navigate('/download', { replace: true });
     } catch (err) {
       setErrorMsg(err?.response?.data?.message || "Akzeptieren derzeit nicht möglich. Bitte später erneut versuchen.");
     } finally {

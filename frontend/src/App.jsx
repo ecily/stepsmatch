@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavig
 import { HelmetProvider } from '@dr.pogodin/react-helmet';
 
 import CookieNotice from './components/CookieNotice';
+import api from './api/axios';
 
 const AddProviderForm = lazy(() => import('./components/AddProviderForm'));
 const AddOfferForm = lazy(() => import('./components/AddOfferForm'));
@@ -17,6 +18,7 @@ const AdminCategoryPage = lazy(() => import('./pages/AdminCategoryPage'));
 const AdminOffersMap = lazy(() => import('./pages/AdminOffersMap'));
 const WhyStepsMatch = lazy(() => import('./pages/WhyStepsMatch'));
 const TesterGate = lazy(() => import('./pages/TesterGate'));
+const Download = lazy(() => import('./pages/Download'));
 const NDA = lazy(() => import('./pages/NDA'));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
 const ImpressumPage = lazy(() => import('./pages/ImpressumPage'));
@@ -79,29 +81,13 @@ function BootGuard() {
       if (hasRedirectHint) return;
 
       const key = localStorage.getItem('stepsmatch_tester_key');
-      const accepted = localStorage.getItem('stepsmatch_ndaa_accepted') === '1';
-
-      if (PUBLIC_PATHS.has(pathname)) return;
-
-      if (pathname === '/nda') {
-        if (!key) {
-          navigate('/tester', { replace: true });
-          return;
-        }
-        if (accepted) {
-          navigate('/home', { replace: true });
-        }
-        return;
-      }
-
-      if (!key) {
-        navigate('/tester', { replace: true });
-        return;
-      }
-
-      if (!accepted) {
-        navigate('/nda', { replace: true });
-      }
+      if (PUBLIC_PATHS.has(pathname) || ['/nda', '/download', '/apk'].includes(pathname)) return;
+      if (!key) { navigate('/tester', { replace: true }); return; }
+      let active = true;
+      api.get('/testers/session').then(({ data }) => {
+        if (active && !data.tester?.accepted) navigate('/nda', { replace: true });
+      }).catch(() => { if (active) navigate('/tester', { replace: true }); });
+      return () => { active = false; };
     } catch (e) {
       void e;
     }
@@ -143,6 +129,8 @@ const AppRoutes = () => {
           <Route path="/" element={<LandingPage />} />
           <Route path="/tester" element={<TesterGate />} />
           <Route path="/nda" element={<NDA />} />
+          <Route path="/download" element={<Download />} />
+          <Route path="/apk" element={<Navigate to="/download" replace />} />
 
           <Route path="/app" element={<Navigate to="/tester" replace />} />
           <Route path="/so-funktionierts" element={<Navigate to="/#so-funktionierts" replace />} />

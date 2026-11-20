@@ -1,5 +1,5 @@
 ﻿import React, { useEffect, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { KeyRound, ShieldCheck } from "lucide-react";
 
 import axiosInstance from "../api/axios";
@@ -8,31 +8,30 @@ import TesterKeyRequestForm from "../components/TesterKeyRequestForm";
 
 export default function TesterGate() {
   const navigate = useNavigate();
-  const [params] = useSearchParams();
-  const next = params.get("next") || "/home";
+
 
   const [key, setKey] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
-    const accepted = localStorage.getItem("stepsmatch_ndaa_accepted") === "1";
-    if (accepted) navigate(next, { replace: true });
-  }, [navigate, next]);
-
-  useEffect(() => {
     try {
       const saved = localStorage.getItem("stepsmatch_tester_key");
-      if (saved && typeof saved === "string") setKey(saved);
+      if (saved && typeof saved === "string") {
+        setKey(saved);
+        axiosInstance.get('/testers/session').then(({ data }) => {
+          if (data.ok && data.tester.accepted) navigate('/download', { replace: true });
+        }).catch(() => {});
+      }
     } catch (e) {
       void e;
     }
-  }, []);
+  }, [navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg("");
-    const trimmed = key.trim().toUpperCase();
+    const trimmed = key.trim();
     if (!trimmed) {
       setErrorMsg("Bitte gib deinen Tester-Key ein.");
       return;
@@ -44,7 +43,7 @@ export default function TesterGate() {
       if (res?.data?.ok) {
         localStorage.setItem("stepsmatch_tester_key", trimmed);
         if (res?.data?.tester) localStorage.setItem("stepsmatch_tester_info", JSON.stringify(res.data.tester));
-        navigate("/nda", { replace: true });
+        navigate(res.data.tester.accepted ? "/download" : "/nda", { replace: true });
       } else {
         setErrorMsg("Ungültiger Key. Bitte überprüfe deine Eingabe.");
       }

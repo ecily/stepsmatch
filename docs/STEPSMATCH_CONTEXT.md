@@ -1,6 +1,6 @@
 # StepsMatch.com - Projektkontext
 
-Stand: 2026-07-28, Abschlussaudit in `C:\coding\stepsmatch`.
+Aktueller Prüfstand: 2026-11-20, STEPSMATCH-AUDIT-001 in `C:\coding\stepsmatch`. Frühere Auditabschnitte sind historische Belege; aktueller System-/NDA-Stand siehe unten und `docs/STEPSMATCH_AUDIT_001.md`.
 
 ## Aktueller Audit-Stand
 
@@ -392,3 +392,73 @@ Geofence und nativer Heartbeat-Service-Konfiguration geprüft.
   Routing und sensible historische Konfigurationsartefakte.
 
 Dieser Stand ist technische Referenz für Ultreia, nicht fachliche Vorlage.
+
+## STEPSMATCH-DB-001 – MongoDB-/NDA-Prüfung (2026-11-20)
+
+- Repository `ecily/stepsmatch`, Branch `main`, geprüfter HEAD `913fec775cb59998a4a9cde5d21630a10e06feb9`; Arbeitsbaum vor Prüfung sauber. Bestehende Kontextdatei vollständig gelesen. Dieser Abschnitt ist der aktuelle DB-Prüfstand; ältere Bestandsangaben oben sind historisch.
+- **Verbindung OK; Cluster bestätigt:** `hello.setName=atlas-d44v4c-shard-0`, Atlas-Hosts unter `mongodb.net`, `buildInfo.version=8.0.39`.
+- Zugang ausschließlich aus lokalem `backend/.env:MONGO_URI` (kein gleichnamiger Prozess-Override vorhanden). SRV-URI mit expliziter Datenbank `stepsmatch`; `backend/server.js:2` lädt dotenv, `backend/config/db.js:5` verbindet über `MONGO_URI` ohne dbName-Override. Der native Client bestätigt `stepsmatch` als Standarddatenbank. Die tatsächlich auf DigitalOcean gesetzte Runtime-ENV wurde nicht eingesehen; die Zuordnung ist für die vorhandene lokale Backend-Konfiguration bestätigt.
+- Vorhandene Backend-/Frontend-/Mobile-Env-Dateien ohne Wertausgabe geprüft. Nur Backend-Env enthält MongoDB-Zugang. Reale Env-Dateien sind Git-ignored und nicht tracked; nur Env-Beispiele sind versioniert.
+
+### Sichtbare Datenbanken und Collections
+
+| Datenbank | Anzahl | Collections |
+| --- | ---: | --- |
+| `stepsmatch` | 13 | `categories`, `clientdiaglogs`, `diagnostics`, `notificationlogs`, `offer_poller_leader`, `offer_poller_pushlocks`, `offers`, `offervisibility`, `providers`, `pushtokens`, `subcategories`, `testers`, `users` |
+| `test` | 2 | `providers`, `users` |
+| `ultreia` | 12 | `categories`, `clientdiaglogs`, `notificationlogs`, `offer_poller_leader`, `offer_poller_pushlocks`, `offers`, `offervisibility`, `providers`, `pushtokens`, `subcategories`, `testers`, `users` |
+| `admin` | 0 | keine mit diesem Zugang sichtbar |
+| `local` | 1 | `oplog.rs` |
+
+Fünf autorisierte Datenbanken sichtbar (`listDatabases`, `authorizedDatabases=true`). Insgesamt 28 sichtbare Collections, davon 27 außerhalb `local`; die Erwartung 27 ist bei Ausschluss des System-Oplogs erfüllt. Datenbank-/Collection-Namen außerhalb `stepsmatch` wurden nur zur verlangten Inventur gelesen; keine dortigen Dokumente oder fachlichen Informationen ausgewertet. Gleiche Collection-Namen allein belegen keine StepsMatch-Zuordnung.
+
+### NDA-Schlüssel: bestätigter Speicherort `stepsmatch.testers`
+
+- Exakter `countDocuments({})`: **1 Dokument**, davon **1 mit `key` vom BSON-Typ `string`**; Status `accepted` (1). Keine Schlüsselwerte, Namen, E-Mails oder Dokument-IDs ausgegeben.
+- Tatsächlich vorhandene Felder: `_id` (objectId), `key`, `name`, `email`, `ndaVersion`, `status` (string), `validatedAt`, `acceptedAt`, `createdAt`, `updatedAt` (date), `__v` (int).
+- Schema `backend/models/Tester.js:5`: `key` ist String, required und unique; `name`/`email` required; Status `pending|validated|accepted`; zusätzlich optional `gateModalMessage` (String), im aktuellen Dokument nicht vorhanden. Bestehender Unique-Index `key_1` lesend bestätigt.
+- Zuordnung durch `Tester`-Modell und direkte `findOne({ key })`-/NDA-Codepfade belegt. Top-Level-Feldnamen/-Typen aller 13 StepsMatch-Collections serverseitig aggregiert, ohne Feldwerte zurückzugeben. Suchbegriffe `nda`, `nda_key`, `nda_keys`, `access_key`, `activation_key`, `invite_code`, `license_key`, `registration_key` und alternative Tester-/Key-Benennungen im Backend geprüft. Kein weiterer bestätigter NDA-Speicherort in StepsMatch gefunden. Leere Collections erlauben keine datenbasierte Schemaaussage; verschachtelte dynamische Log-Payloads wurden nicht vollständig durchsucht.
+- Abgrenzung: `offer_poller_leader.key` ist ein technischer Leader-Lock (`backend/jobs/offerPoller.js:128`); `providers.demoKey` und `offers.demoKey` sind Seed-Identifikatoren (Modelle und `backend/seeds/pitchDemoGrazNorthV1.mjs`). Keine NDA-Schlüssel.
+
+### Erzeugung und Verwendung im Code
+
+- `backend/server.js:142` bindet `/api/testers` ein.
+- `backend/routes/testers.js:92`: `/validate` sucht `key`, schreibt `validatedAt` und `status=validated` und gibt Key/Tester-Daten zurück. `:127`: `/accept` sucht `key`, schreibt `acceptedAt`, `ndaVersion` und `status=accepted`. Beide Endpunkte wurden wegen Schreibwirkung nicht aufgerufen.
+- `frontend/src/pages/TesterGate.jsx:43` validiert gegen Backend und speichert den Key/Tester-Kontext im Local Storage; `frontend/src/pages/NDA.jsx:63` sendet die NDA-Akzeptanz. `frontend/src/api/axios.js:110` überträgt den gespeicherten Key als `X-Tester-Key`; `frontend/src/App.jsx:72` prüft den lokalen Gate-Status.
+- `/request-key` (`backend/routes/testers.js:48`) versendet nur eine Anfrage über Graph, erzeugt weder Key noch Tester-Dokument. Im geprüften Backend einschließlich Scripts/Seeds kein Tester-Key-Generator oder Anlagepfad gefunden; Herkunft des vorhandenen Schlüssels bleibt unbestätigt.
+- Separater APK-Flow `frontend/src/pages/LandingPage.jsx:30,267`: rein lokaler Vergleich gegen `VITE_TESTER_ACCESS_KEY` mit festem Demo-Fallback, keine Prüfung gegen `stepsmatch.testers`. Die vorhandenen realen Frontend-Env-Dateien setzen diese Variable nicht; das betrifft den lokalen Build-Kontext, kein Nachweis der produktiven Build-ENV.
+
+### Atlas-Navigation und Sicherheitsbefunde
+
+- Atlas: passende Organisation/Projekt wählen → **Database / Data Explorer** → erwarteten Cluster auswählen → **stepsmatch → testers → Documents**. Filter `{}` zeigt den Eintrag; zur Ansicht ohne Key/Personendaten Projection `{ key: 0, name: 0, email: 0 }` verwenden. Atlas-Anzeigen können gecachte Zählwerte verwenden; obige Anzahl stammt aus `countDocuments`.
+- Navigation gemäß [MongoDB Atlas – View Collections](https://www.mongodb.com/docs/atlas/atlas-ui/collections/). Atlas-Projektname und Cluster-Anzeigename wurden nicht über die Atlas-Verwaltung verifiziert; das Replica Set ist direkt bestätigt.
+- Prüfmethode: vorhandener nativer MongoDB-Treiber, separates Inline-Script, kein Import von Server, Modellen oder Jobs; nur `hello`, `buildInfo`, Listen-, Aggregations-, Count- und Index-Leseoperationen. Keine `$out`-/`$merge`-Stages. Verbindung mit `node --use-system-ca`, TLS-Prüfung aktiv; keine unsicheren TLS-URI-Optionen und kein `NODE_TLS_REJECT_UNAUTHORIZED=0` festgestellt.
+- Sicherheits-/Konfigurationshinweise: Key im Klartext in DB und Browser-Local-Storage; Validierungsantwort enthält Key und personenbezogene Tester-Daten. NDA-Seite setzt lokale Zustimmung bereits vor erfolgreicher Backend-Bestätigung und fährt auch bei Fehler fort. APK-Gate ist durch Frontend-Konfiguration/Demo-Fallback keine belastbare Zugriffskontrolle. Zugang sieht zusätzlich andere Datenbanken; Least-Privilege-/Schreibrechte wurden nicht umfassend auditiert.
+- Ampel: **Grün für Verbindung, Clusteridentität und NDA-Lokalisierung; Gelb für bestehende Gate-Sicherheit und nicht eingesehene produktive Runtime-ENV.** Nur diese Kontextdokumentation geändert; keine Anwendungscode-/Env-/DB-/Index-/Berechtigungs-/Netzwerkänderung, kein Commit, Push oder Deployment.
+
+## STEPSMATCH-AUDIT-001 – aktueller System-/NDA-Stand (2026-11-20)
+
+**Gesamtampel ROT für neuer Besucher → NDA → APK.** Vollständige Matrix mit zwölf Schritten, Evidenz, Grenzen, priorisierten Maßnahmen und ausdrücklich schreibendem, nicht ausgeführtem manuellen Testplan: `docs/STEPSMATCH_AUDIT_001.md`.
+
+- Produktion über vorhandenen DO-Zugang ausschließlich lesend geprüft: Frontend `lobster-app-2`/`stepsmatch-frontend` und Backend `lobster-app`/`stepsmatch-backend` ACTIVE, beide Source-Commit `913fec775cb59998a4a9cde5d21630a10e06feb9` auf `main`. Frontend-Catchall `index.html`; API `https://api.stepsmatch.com/api`, historischer DO-Host ebenfalls erreichbar. Auto-Deploy bei Push aktiv; kein Push.
+- Korrektur zur vorher offenen Runtime-ENV: produktive `MONGO_URI` entspricht im sicheren In-Memory-Vergleich exakt der geprüften lokalen URI; Datenbank `stepsmatch`. Verbindung/Replica Set `atlas-d44v4c-shard-0`, MongoDB 8.0.39 bestätigt. `stepsmatch.testers` weiterhin 1 Eintrag, Status `accepted`, Zeitstempel/NDA-Version vorhanden. Kein bestehender Tester verändert.
+- Frontpage und SPA-Routen HTTP 200, 37 JS-/CSS- und 5 Bild-/SVG-Ressourcen erreichbar. App-testen-Links zeigen auf `/tester`; keine tatsächlichen Klick-/Viewport-/Konsole-/Sitzungstests: In-App-Browser nicht verfügbar, nativer Chrome-Zugriff von Computer Use wegen nicht sicher erkennbarer URL beendet. Die drei Browserzustände im Bericht sind Codebefunde, keine ausgeführten Browsersitzungen.
+- Health/Ready/Ping produktiv 200; DB-gestützte Kategorien 12, Subkategorien 48; Offers total 31, ActiveNow zum Prüfzeitpunkt 0. Auth-Profil ohne JWT 401, unbekannte API-Route 404 JSON; CORS-Preflight für beide Weborigins 204. `/_readyz` ist im Code konstant und kein DB-Ping. Webdomain `/api/health` liefert weiterhin SPA-HTML.
+- **P0 Download:** konfigurierter Weblink `https://www.stepsmatch.com/apk` liefert HTML 200 statt APK/Redirect. API `/apk` bzw. `/api/apk` liefert 302 auf `https://stepsmatch.fra1.digitaloceanspaces.com/StepsMatchV2.apk`; dort HEAD und GET **403 AccessDenied**. Existenz/Inhalt dieses Objekts nicht bestätigt, keine ACL-/Netzwerkänderung.
+- **P0 NDA→Download:** `/tester` validiert gegen DB, `/nda` protokolliert Zustimmung, navigiert standardmäßig `/home`. Separates APK-Modal nutzt `stepsmatchTesterAccessAccepted` und Frontend-Key/Demo-Fallback statt desselben Backend-NDA-Zustands. Ein durchgängiger Ablauf mit individuellem DB-Key fehlt.
+- **Key-Erstellung präzisiert:** kein Generator/Admin-UI/Admin-API im geprüften Backend. Zusätzlich zur früheren Backendsuche wurde root `tester_token_skript.txt` gefunden: manuelle `insertOne`-Vorlage, keine individuelle Erzeugung oder Testerzustellung. Ihr versionierter Key stimmt mit dem bestehenden Tester überein (nur boolescher Speichervergleich, kein Wert ausgegeben). Separate Freigabe für Bereinigung/Rotation nötig; hier keine Änderung.
+- Graph-Konfiguration produktiv vorhanden, Empfänger stimmt mit dem beauftragten Administrator überein. Lokale echte OAuth-Prüfung HTTP 200 und `Mail.Send`-Rolle bestätigt; **keine Mail gesendet**, Versand/Empfang und produktive Graph-Ausführung bleiben unbestätigt.
+- Lokal grün: Backend 25/25 Tests und Syntaxchecks, Frontend Lint/Build, Mobile Lint/TypeScript, Android `assembleRelease --offline` (inkrementell, 2m 7s). Zusätzlich 9 isolierte NDA-/Schema-Prüfungen ohne DB/echte Mail. Bestätigte Probleme: erneute Validierung stuft `accepted` auf `validated` zurück; `/accept` verlangt keinen vorherigen Validierungsstatus; Frontend fährt bei fehlgeschlagener NDA-Speicherung fort. Ablauf-/Widerrufsstatus nicht implementiert.
+- Mobile: Expo 53/RN 0.79.5, Paket `com.ecily.stepsmatch`, Version 1.0.1/Code 2. Vorhandene lokale APK 88.189.237 Bytes, strukturell und signaturseitig geprüft, Android-Debug-Signatur; Datum 2026-06-24 blieb nach inkrementellem Build erhalten. Herkunft/Identität der gesperrten produktiven APK unbestätigt. Keine ADB-Geräte, keine Installation, kein Appstart oder heutiger Push-/Standortnachweis. Maximaler gespeicherter Heartbeat 2026-09-07; Meilenstein 2025-09-14 bleibt rein historisch.
+- Nächste Schritte: Downloadrouting und konkrete APK-Berechtigung reparieren; NDA-Freigabe mit Download verbinden; individuelle manuelle Admin-Vergabe/Zustellung definieren; danach ausdrücklich freigegebenen Anfrage-/Mail-/Key-/NDA-/Gerätetest ausführen. Bestehende Sicherheitsrisiken nur dokumentiert. DO-`MONGO_URI` ist nicht als Secret markiert; ungenutztes `JWT_SECRE` existiert zusätzlich zum vorhandenen korrekten `JWT_SECRET`.
+- Nur Dokumentation geändert, vorausgehenden DB-Audit erhalten. Keine produktiven Schreibrequests, keine Env-/Code-/DB-/Index-/Berechtigungs-/Infrastrukturänderung, kein Commit/Push/Deployment. Neue lokale Buildausgaben sind ignoriert. Browser-/Geräte-/E-Mail-E2E bleiben offene Nachweise.
+
+
+## STEPSMATCH-FIX-001 ? lokale Reparatur (2026-11-20)
+
+- Einheitlicher Ablauf `/tester` ? Backend-Validierung ? `/nda` ? erfolgreich gespeicherte Zustimmung ? `/download`. Bereits akzeptierte Tester werden lesend via `/api/testers/session` gepr?ft und ben?tigen keine erneute Zustimmung zur gleichen Version. Browserflags und Frontend-Demo-Key sind keine Freigabe mehr; Key-Anfrageformular bleibt erhalten.
+- Atomare bedingte Statusupdates verhindern accepted?validated und erhalten Zeitstempel bei wiederholter Zustimmung. `/accept` erfordert vorherige Validierung und die unterst?tzte NDA-Version v1.0. Fehler werden nicht mehr als Erfolg behandelt. Keine Migration, kein bestehender Tester ver?ndert.
+- `/api/testers/apk` sowie Backend-Aliase `/apk` und `/api/apk` pr?fen X-Tester-Key und gespeicherte NDA vor jeder Datei?bertragung. Keine Query-Keys, ?ffentlichen Redirects oder neuen Identit?ten. Private Datei muss absolut per APK_FILE_PATH und genehmigtem APK_SHA256 bereitgestellt werden; unkonfiguriert/fehlend/Lesefehler/Hashfehler ? 503. Web-`/apk` f?hrt per SPA auf `/download`.
+- Isolierte Tests mit In-Memory-Repository: 33/33 bestanden, keine DB-Verbindung/echte Mail; vollst?ndige byte-/hashgleiche ?bertragung der vorhandenen lokalen echten APK (88.189.237 Bytes). Frontend-Navigation als Quellvertrag gepr?ft, kein tats?chlicher Browser-/Ger?te-E2E. Historische lokale Debug-APK ist Testartefakt, kein automatisch genehmigter Release.
+- Produktion erneut nur lesend: Backend weiterhin ACTIVE auf 913fec7, Spaces-Ziel 403, APK_FILE_PATH/APK_SHA256 fehlen. Keine Storage-Berechtigungen ge?ndert. **NO-GO f?r produktiven Ablauf und vollst?ndige Abnahme**, bis aktuelle APK mit belegter Herkunft/Signatur privat bereitgestellt und Browser-/Ger?teabnahme durchgef?hrt ist.
+- Backend-/Frontend-?nderungen, Tests, Env-Beispiele und Dokumentation werden lokal committet; kein Push/Deployment. Mobile-/Push-/Standort-/Geofence-Code und echte Env-Dateien unver?ndert. Details und Abnahmeschritte: `docs/STEPSMATCH_FIX_001.md`.
